@@ -12,8 +12,8 @@ enum CheckType {
     Dir,
 }
 
-fn check_if_exists(file: &Path, check_type: &CheckType) -> Result<(), String> {
-    match file.try_exists() {
+fn check_if_exists(path: &Path, check_type: &CheckType) -> Result<(), String> {
+    match path.try_exists() {
         Ok(exists) => {
             if !exists {
                 return Err(format!(
@@ -24,7 +24,7 @@ fn check_if_exists(file: &Path, check_type: &CheckType) -> Result<(), String> {
                             CheckType::Dir => "directory",
                         }
                     },
-                    file.to_string_lossy()
+                    path.to_string_lossy()
                 ));
             }
         }
@@ -37,16 +37,16 @@ fn check_if_exists(file: &Path, check_type: &CheckType) -> Result<(), String> {
                         CheckType::Dir => "directory",
                     }
                 },
-                file.to_string_lossy()
+                path.to_string_lossy()
             ));
         }
     }
-    let metadata = match file.symlink_metadata() {
+    let metadata = match path.symlink_metadata() {
         Ok(x) => x,
         Err(e) => {
             return Err(format!(
-                "Error getting {} metadata: {e}",
-                file.to_string_lossy()
+                "Error getting metadata for {}: {e}",
+                path.to_string_lossy()
             ));
         }
     };
@@ -58,10 +58,10 @@ fn check_if_exists(file: &Path, check_type: &CheckType) -> Result<(), String> {
 
     if !is_correct_type {
         if metadata.is_symlink() {
-            return Err(format!("Error {} is a symlink", file.to_string_lossy()));
+            return Err(format!("Error {} is a symlink", path.to_string_lossy()));
         }
 
-        return Err(format!("Error {} is a {}", file.to_string_lossy(), {
+        return Err(format!("Error {} is a {}", path.to_string_lossy(), {
             match check_type {
                 CheckType::File => "file",
                 CheckType::Dir => "directory",

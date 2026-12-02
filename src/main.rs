@@ -35,8 +35,52 @@ fn main() -> ExitCode {
     let args = Args::parse();
 
     let work_dir = if let Some(dir) = args.work_dir {
-        // TODO: Handle missing dir or invalid dir perms.
-        PathBuf::from(dir)
+        let work_dir = PathBuf::from(dir);
+
+        match work_dir.try_exists() {
+            Ok(exists) => {
+                if !exists {
+                    eprintln!("work_dir: {} does not exist", work_dir.to_string_lossy());
+
+                    return ExitCode::FAILURE;
+                }
+            }
+            Err(e) => {
+                eprintln!(
+                    "Cannot check if work_dir: {} exists: {e}",
+                    work_dir.to_string_lossy()
+                );
+
+                return ExitCode::FAILURE;
+            }
+        }
+        let metadata = match work_dir.symlink_metadata() {
+            Ok(x) => x,
+            Err(e) => {
+                eprintln!(
+                    "Error getting metadata for work_dir: {} : {e}",
+                    work_dir.to_string_lossy()
+                );
+
+                return ExitCode::FAILURE;
+            }
+        };
+
+        if !metadata.is_dir() {
+            if metadata.is_symlink() {
+                eprintln!(
+                    "Error work_dir: {} is a symlink",
+                    work_dir.to_string_lossy()
+                );
+
+                return ExitCode::FAILURE;
+            }
+
+            eprintln!("Error work_dir: {} is a file", work_dir.to_string_lossy());
+            return ExitCode::FAILURE;
+        }
+
+        work_dir
     } else {
         match std::env::current_dir() {
             Ok(cwd) => cwd,
