@@ -258,7 +258,7 @@ fn main() -> ExitCode {
         "cp /cdrom/install.sh /target/bin; ",
         "cp /cdrom/install.service /target/etc/systemd/system; ",
         "cp /cdrom/install.timer /target/etc/systemd/system; ",
-        "chmod +x /bin/config.sh /bin/install.sh; ",
+        "in-target chmod +x /bin/config.sh /bin/install.sh; ",
         "in-target /bin/config.sh; ",
         "in-target systemctl enable install.timer; ",
     ));

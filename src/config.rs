@@ -409,7 +409,8 @@ pub fn process_files_preseed<'a>(
                 .as_str(),
             );
         } else {
-            late_command_value.push_str(
+            late_command_value.insert_str(
+                0,
                 format!(
                     "cp /cdrom/{}/{} /target/{}; ",
                     iso_path.trim_start_matches('/').trim_end_matches('/'),
