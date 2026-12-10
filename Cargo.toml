@@ -80,6 +80,7 @@ clap = {
     ]
 }
 minijinja = "=3.0.5"
+tempfile = "=3.27.0"
 
 [lints.rust]
 warnings = { level = "warn", priority = -1 }
